@@ -1,3 +1,4 @@
 export * from './log.js';
 export * from './env.js';
 export * from './http.js';
+export * from './sync.js';
