@@ -1,0 +1,53 @@
+{
+  "name": "bridge-kit",
+  "version": "0.1.0",
+  "description": "Runtime for self-updating home bridge agents: config, sync client, supervisor and run loop. Bun only.",
+  "keywords": [
+    "bun",
+    "bridge",
+    "agent",
+    "self-update",
+    "supervisor"
+  ],
+  "license": "MIT",
+  "author": "Christopher Pettyjohn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrismpettyjohn/bridge-kit.git"
+  },
+  "homepage": "https://github.com/chrismpettyjohn/bridge-kit#readme",
+  "bugs": {
+    "url": "https://github.com/chrismpettyjohn/bridge-kit/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "bun": ">=1.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepare": "bun run build",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "prepublishOnly": "bun run typecheck && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.14",
+    "typescript": "^5.7.3"
+  }
+}
