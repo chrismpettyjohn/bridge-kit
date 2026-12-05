@@ -1,15 +1,15 @@
 # bridge-kit
 
-Runtime for self-updating bridge agents: small Bun programs that run in Docker on a home network, reach devices or services the cloud can't, and sync with an API built on [my-api-kit](https://github.com/chrismpettyjohn/my-api-kit)'s `BridgeModule`.
+Runtime for self-updating bridge agents: small Bun programs that run in Docker on a home network, reach devices or services the cloud can't, and sync with an API built on [api-kit](https://github.com/chrismpettyjohn/api-kit)'s `BridgeModule`.
 
 bridge-kit handles the parts every bridge has in common. Your agent only writes the tick.
 
 ```sh
-bun add bridge-kit
+bun add @chrismpettyjohn/bridge-kit
 ```
 
 ```ts
-import {startAgent} from 'bridge-kit';
+import {startAgent} from '@chrismpettyjohn/bridge-kit';
 
 const agent = await startAgent({name: 'Garage bridge', version: 1});
 
@@ -27,7 +27,7 @@ await agent.run(async () => {
 3. **Sync** POSTs to `/bridge/sync` with the bearer token. A 401 (token deleted in Settings) is logged once and resolves to `null`, so the agent idles until it is reinstalled.
 4. **Run loop** logs a startup line and calls your tick forever, sleeping for the milliseconds it returns. A thrown error is logged and retried after `errorWaitMs` (default 10s). `agent.wake()` cuts a sleep short, e.g. when a push event arrives.
 
-The agent is served as a single file, so bundle it (`Bun.build` with `target: 'bun'`, or my-api-kit's `bundledAgent`).
+The agent is served as a single file, so bundle it (`Bun.build` with `target: 'bun'`, or api-kit's `bundledAgent`).
 
 ## Building blocks
 

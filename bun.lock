@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "bridge-kit",
+      "name": "@chrismpettyjohn/bridge-kit",
       "devDependencies": {
         "@types/bun": "^1.1.14",
         "typescript": "^5.7.3",
