@@ -18,7 +18,7 @@ export const list = (value?: string): string[] =>
  */
 export function localhostRewriter(alias?: string): (url: string) => string {
   if (!alias) return url => url;
-  return url => url.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i, `$1${alias}`);
+  return url => url.replace(/^((?:https?|wss?):\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i, `$1${alias}`);
 }
 
 export interface AgentConfig {

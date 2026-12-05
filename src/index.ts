@@ -4,4 +4,6 @@ export * from './http.js';
 export * from './sync.js';
 export * from './self-update.js';
 export * from './sleeper.js';
+export * from './protocol.js';
+export * from './link.js';
 export * from './agent.js';

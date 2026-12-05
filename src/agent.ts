@@ -1,14 +1,15 @@
-import {loadAgentConfig, type AgentConfig} from './env.js';
+import {mqttUrl} from './protocol.js';
 import {createSleeper} from './sleeper.js';
-import {createSyncClient, type SyncFn} from './sync.js';
+import {createBridgeLink, type BridgeLink} from './link.js';
+import {loadAgentConfig, type AgentConfig} from './env.js';
 import {errorMessage, log as defaultLog, type Log} from './log.js';
 import {superviseIfEnabled, updateChecker} from './self-update.js';
 
 export interface AgentOptions {
   /** Shown in the startup line, e.g. `Snake bridge`. */
   name: string;
-  /** The agent's protocol version, shown in the startup line. */
-  version: number | string;
+  /** The agent's protocol version, shown in the startup line and sent to the API on connect. */
+  version: number;
   /** File name the API serves the agent at, under `/bridge/`. Default `agent.js`. */
   agentFile?: string;
   log?: Log;
@@ -19,10 +20,10 @@ export interface RunOptions {
   errorWaitMs?: number;
 }
 
-export interface Agent extends AgentConfig {
+export interface Agent extends AgentConfig, Omit<BridgeLink, 'close'> {
   log: Log;
-  /** POSTs to `/bridge/sync`; null while the token is rejected. Feeds the advertised version to the updater. */
-  sync: SyncFn;
+  /** The MQTT URL the agent connects to: `MQTT_URL`, or `API_URL` with `/mqtt`. */
+  mqttUrl: string;
   sleep(ms: number): Promise<void>;
   /** Cuts the current wait short so the next tick runs now. */
   wake(): void;
@@ -32,7 +33,7 @@ export interface Agent extends AgentConfig {
 
 /**
  * Boots a bridge agent: reads its config (exiting if it is incomplete), becomes the self-update
- * supervisor when auto-update is on, and returns what the worker needs to talk to the API.
+ * supervisor when auto-update is on, and connects to the API's broker.
  */
 export async function startAgent(options: AgentOptions): Promise<Agent> {
   const log = options.log ?? defaultLog;
@@ -46,17 +47,27 @@ export async function startAgent(options: AgentOptions): Promise<Agent> {
 
   await superviseIfEnabled({agentUrl: `${config.apiUrl}/bridge/${options.agentFile ?? 'agent.js'}`, log});
   const onBridgeVersion = await updateChecker(log);
-  const {sync} = createSyncClient({apiUrl: config.apiUrl, token: config.token, log, onBridgeVersion});
+  const url = config.reachable(process.env.MQTT_URL?.trim() || mqttUrl(config.apiUrl));
+  const link = createBridgeLink({url, token: config.token, hello: {hostname: config.hostname, version: options.version}, log, onBridgeVersion});
   const sleeper = createSleeper();
 
   return {
     ...config,
     log,
-    sync,
+    mqttUrl: url,
+    publish: link.publish,
+    on: link.on,
+    onReady: link.onReady,
+    get connected() {
+      return link.connected;
+    },
+    get tokenRejected() {
+      return link.tokenRejected;
+    },
     sleep: sleeper.sleep,
     wake: sleeper.wake,
     async run(tick, {errorWaitMs = 10_000} = {}) {
-      log(`${options.name} v${options.version} on ${config.hostname} → ${config.apiUrl}`);
+      log(`${options.name} v${options.version} on ${config.hostname} → ${url}`);
       for (;;) {
         let wait = errorWaitMs;
         try {

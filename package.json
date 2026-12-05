@@ -1,11 +1,12 @@
 {
   "name": "@ex-operato/bridge-kit",
-  "version": "0.1.0",
-  "description": "Runtime for self-updating home bridge agents: config, sync client, supervisor and run loop. Bun only.",
+  "version": "0.2.0",
+  "description": "Runtime for self-updating home bridge agents and the MQTT broker they talk to: config, live link, supervisor and run loop. Bun only.",
   "keywords": [
-    "bun",
-    "bridge",
     "agent",
+    "bridge",
+    "bun",
+    "mqtt",
     "self-update",
     "supervisor"
   ],
@@ -26,6 +27,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
     }
   },
   "files": [
@@ -48,6 +53,12 @@
   },
   "devDependencies": {
     "@types/bun": "^1.1.14",
+    "@types/ws": "^8.18.2",
     "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "aedes": "^1.2.0",
+    "mqtt": "^5.17.0",
+    "ws": "^8.23.1"
   }
 }
