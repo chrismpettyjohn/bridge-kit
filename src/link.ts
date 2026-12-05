@@ -46,7 +46,14 @@ export function createBridgeLink(options: LinkOptions): BridgeLink {
   let rejected = false;
   let lastError = '';
 
-  const client: MqttClient = mqtt.connect(options.url, {
+  // Parsed here: given a string, mqtt.js uses Node's deprecated url.parse and warns about it.
+  const url = new URL(options.url);
+  const secure = url.protocol === 'wss:';
+  const client: MqttClient = mqtt.connect({
+    protocol: secure ? 'wss' : 'ws',
+    hostname: url.hostname,
+    port: Number(url.port) || (secure ? 443 : 80),
+    path: `${url.pathname}${url.search}`,
     forceNativeWebSocket: true,
     username: JSON.stringify(options.hello),
     password: options.token,
