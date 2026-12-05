@@ -1,15 +1,15 @@
-# bridge-kit
+# @ex-operato/bridge-kit
 
 Runtime for self-updating bridge agents: small Bun programs that run in Docker on a home network, reach devices or services the cloud can't, and sync with an API built on [api-kit](https://github.com/chrismpettyjohn/api-kit)'s `BridgeModule`.
 
 bridge-kit handles the parts every bridge has in common. Your agent only writes the tick.
 
 ```sh
-bun add @chrismpettyjohn/bridge-kit
+bun add @ex-operato/bridge-kit
 ```
 
 ```ts
-import {startAgent} from '@chrismpettyjohn/bridge-kit';
+import {startAgent} from '@ex-operato/bridge-kit';
 
 const agent = await startAgent({name: 'Garage bridge', version: 1});
 

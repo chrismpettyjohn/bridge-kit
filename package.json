@@ -1,5 +1,5 @@
 {
-  "name": "@chrismpettyjohn/bridge-kit",
+  "name": "@ex-operato/bridge-kit",
   "version": "0.1.0",
   "description": "Runtime for self-updating home bridge agents: config, sync client, supervisor and run loop. Bun only.",
   "keywords": [
